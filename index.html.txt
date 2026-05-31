@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>汪家忆事馆</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: sans-serif; background: #fff; }
+        .container { width: 100vw; height: 100vh; position: relative; }
+        /* 你的小狗背景图 */
+        .bg { width: 100%; height: 100%; background: url('你的小狗界面图片链接') no-repeat center / cover; }
+        /* 聊天框 */
+        .chat-box { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: rgba(255,255,255,0.9); border-radius: 12px; padding: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .messages { height: 200px; overflow-y: auto; margin-bottom: 10px; padding: 5px; }
+        .input-area { display: flex; gap: 8px; }
+        input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 8px; }
+        button { padding: 8px 16px; background: #FFB84C; border: none; border-radius: 8px; color: white; cursor: pointer; }
+        /* 快捷按钮 */
+        .quick-buttons { position: absolute; bottom: 240px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+        .quick-btn { padding: 6px 12px; background: #fff; border: 1px solid #FFB84C; border-radius: 20px; color: #FF8C00; cursor: pointer; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 你的小狗背景图 -->
+        <div class="bg"></div>
+
+        <!-- 快捷按钮（对应你设计的三个功能） -->
+        <div class="quick-buttons">
+            <button class="quick-btn" onclick="sendQuick('开启树洞聊天')">汪汪树洞</button>
+            <button class="quick-btn" onclick="sendQuick('开启占卜模式')">爪爪占卜</button>
+            <button class="quick-btn" onclick="sendQuick('查看本周周报')">忆事周报</button>
+        </div>
+
+        <!-- 聊天框 -->
+        <div class="chat-box">
+            <div class="messages" id="messages"></div>
+            <div class="input-area">
+                <input type="text" id="input" placeholder="和小狗说说话吧...">
+                <button onclick="sendMessage()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 在这里替换你的信息
+        const API_KEY = 'sk-e60b2ec4bf72410db13a66531f2b2357';
+        const APP_ID = ' 0ed93bb134c64358905b129346d87042';
+        const messagesDiv = document.getElementById('messages');
+
+        // 快捷按钮发送消息
+        function sendQuick(msg) {
+            document.getElementById('input').value = msg;
+            sendMessage();
+        }
+
+        // 发送消息给AI
+        async function sendMessage() {
+            const input = document.getElementById('input');
+            const userMsg = input.value.trim();
+            if (!userMsg) return;
+
+            // 显示用户消息
+            messagesDiv.innerHTML += `<div style="text-align:right; margin:5px 0;">你：</div>`;
+            input.value = '';
+
+            try {
+                // 调用阿里云百炼API
+                const response = await fetch(`https://dashscope.aliyuncs.com/api/v1/apps//completion`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer `,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        input: { prompt: userMsg }
+                    })
+                });
+
+                const data = await response.json();
+                const aiReply = data.output.text;
+                // 显示AI回复
+                messagesDiv.innerHTML += `<div style="text-align:left; margin:5px 0; color:#FF8C00;">小狗：</div>`;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            } catch (error) {
+                messagesDiv.innerHTML += `<div style="color:red;">出错啦：</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
